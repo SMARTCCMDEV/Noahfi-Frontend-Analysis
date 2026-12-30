@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useActionState } from "react";
+import { neonSignUp } from '@/app/(auth)/signup/actions';
 import { Lock } from "lucide-react";
 import { AuthShell } from "@/components/marketing/AuthShell";
 import { Button } from "@/components/ui/Button";
@@ -28,7 +29,7 @@ export function LoginScreen({ portal }: { portal: "customer" | "partner" | "inte
   const [fields, setFields] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
 
-  async function submit(event: React.FormEvent) {
+  async function submit(event: React.SubmitEvent) {
     event.preventDefault();
     setError("");
     const parsed = loginSchema.safeParse({ email, password: otp ? undefined : password, code: otp ? code : undefined });
@@ -41,6 +42,8 @@ export function LoginScreen({ portal }: { portal: "customer" | "partner" | "inte
     setLoading(true);
     try {
       const session = await login(parsed.data);
+      console.log("LOGIN SESSION =>", session)
+
       const expected: Role[] = portal === "customer" ? ["customer"] : portal === "partner" ? ["partner"] : ["analyst", "reviewer", "admin", "compliance"];
       if (!expected.includes(session.user.role)) {
         setError(`This account is a ${session.user.role}. Use the matching sign-in page, or continue to your workspace.`);
@@ -100,9 +103,10 @@ export function SignupScreen() {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  async function submit(event: React.FormEvent) {
+  async function submit(event: React.SubmitEvent) {
     event.preventDefault();
     const parsed = signupSchema.safeParse({ ...form, consent: form.consent ? true : undefined });
+    console.log(parsed.data)
     if (!parsed.success) {
       const next: Record<string, string> = {};
       parsed.error.issues.forEach((issue) => { next[issue.path.join(".") || "consent"] = issue.message; });
@@ -131,22 +135,22 @@ export function SignupScreen() {
     >
       <form className="space-y-4" onSubmit={(event) => void submit(event)}>
         <FormField id="fullName" label="Full legal name" hint="As it appears on your passport." error={fields.fullName}>
-          <Input id="fullName" autoComplete="name" value={form.fullName} aria-invalid={!!fields.fullName} onChange={(event) => set("fullName", event.target.value)} />
+          <Input id="fullName" name="name" autoComplete="name" value={form.fullName} aria-invalid={!!fields.fullName} onChange={(event) => set("fullName", event.target.value)} />
         </FormField>
         <FormField id="email" label="Email" error={fields.email}>
-          <Input id="email" type="email" autoComplete="email" value={form.email} aria-invalid={!!fields.email} onChange={(event) => set("email", event.target.value)} />
+          <Input id="email" name="email" type="email" autoComplete="email" value={form.email} aria-invalid={!!fields.email} onChange={(event) => set("email", event.target.value)} />
         </FormField>
         <FormField id="phone" label="Phone" hint="We use this if we need to reach you about the case." error={fields.phone}>
           <PhoneInput id="phone" country={form.phoneCountry} number={form.phone} invalid={!!fields.phone} onCountry={(value) => set("phoneCountry", value)} onNumber={(value) => set("phone", value)} />
         </FormField>
         <FormField id="password" label="Password" hint="At least 8 characters." error={fields.password}>
-          <Input id="password" type="password" autoComplete="new-password" value={form.password} aria-invalid={!!fields.password} onChange={(event) => set("password", event.target.value)} />
+          <Input id="password" name="password" type="password" autoComplete="new-password" value={form.password} aria-invalid={!!fields.password} onChange={(event) => set("password", event.target.value)} />
         </FormField>
         <FormField id="passport" label="Passport number" hint="Why we ask: it ties the credit report to your identity." error={fields.passportNumber}>
-          <Input id="passport" value={form.passportNumber} aria-invalid={!!fields.passportNumber} onChange={(event) => set("passportNumber", event.target.value)} />
+          <Input id="passport" name="passportNumber" value={form.passportNumber} aria-invalid={!!fields.passportNumber} onChange={(event) => set("passportNumber", event.target.value)} />
         </FormField>
         <FormField id="nationalId" label="National ID number" error={fields.nationalId}>
-          <Input id="nationalId" value={form.nationalId} aria-invalid={!!fields.nationalId} onChange={(event) => set("nationalId", event.target.value)} />
+          <Input id="nationalId" name="nationalId" value={form.nationalId} aria-invalid={!!fields.nationalId} onChange={(event) => set("nationalId", event.target.value)} />
         </FormField>
         <Checkbox id="consent" checked={form.consent} onChange={(event) => set("consent", event.target.checked)} label="I agree to the terms and to NOAHFI processing my personal data for this assessment." />
         {fields.consent && <p className="text-sm font-medium text-maple">{fields.consent}</p>}

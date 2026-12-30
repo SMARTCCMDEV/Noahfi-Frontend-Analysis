@@ -2,6 +2,10 @@ import type { Profile, Session, User } from "@/lib/types";
 import { findAccount, readSession, upsert, writeSession, clearSession } from "@/lib/demo-db";
 import { applyEffects } from "./effects";
 import { api } from "./api";
+import { neonSignUp } from "@/app/(auth)/signup/actions";
+import { neonSendEmailOtp, neonVerifyEmailOtp } from "@/app/(auth)/verify-email/actions";
+import { neonLogin } from '@/app/(auth)/login/actions';
+import { Role } from '@/lib/types';
 
 type AccountHeader = { user: User; password: string; email: string };
 
@@ -21,29 +25,23 @@ export async function signup(input: {
   nationalId: string;
   password: string;
   consent: true;
-}): Promise<{ user: User; profile: Profile }> {
-  const data = await api<{ user: User; profile: Profile; password: string; email: Parameters<typeof applyEffects>[0]["email"] }>("/api/auth/signup", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-  upsert("users", data.user);
-  upsert("profiles", data.profile);
-  upsert("accounts", { id: data.user.id, email: data.user.email, password: input.password, user: data.user });
-  if (data.email) await applyEffects({ email: data.email });
-  return { user: data.user, profile: data.profile };
+}) {
+  await neonSignUp(null, input);
+  // upsert("users", data.user);
+  // upsert("profiles", data.profile);
+  // upsert("accounts", { id: data.user.id, email: data.user.email, password: input.password, user: data.user });
+  // if (data.email) await applyEffects({ email: data.email });
+  // return { user: data.user, profile: data.profile };
+  await neonSendEmailOtp(null, input.email);
 }
 
-export async function verifyOtp(email: string, code: string): Promise<User> {
-  const data = await api<{ user: User; email?: Parameters<typeof applyEffects>[0]["email"] }>("/api/auth/verify-otp", {
-    method: "POST",
-    headers: accountHeaders(email),
-    body: JSON.stringify({ email, code }),
-  });
-  upsert("users", data.user);
-  const account = findAccount(email);
-  if (account) upsert("accounts", { ...account, user: data.user });
-  if (data.email) await applyEffects({ email: data.email });
-  return data.user;
+export async function verifyOtp(email: string, code: string) {
+  await neonVerifyEmailOtp(null, { email: email, code: code });
+  // upsert("users", data.user);
+  // const account = findAccount(email);
+  // if (account) upsert("accounts", { ...account, user: data.user });
+  // if (data.email) await applyEffects({ email: data.email });
+  // return data.user;
 }
 
 export async function resendOtp(email: string): Promise<void> {
@@ -55,13 +53,17 @@ export async function resendOtp(email: string): Promise<void> {
   if (data.email) await applyEffects({ email: data.email });
 }
 
-export async function login(input: { email: string; password?: string; code?: string }): Promise<Session> {
-  const session = await api<Session>("/api/auth/login", {
-    method: "POST",
-    headers: accountHeaders(input.email),
-    body: JSON.stringify(input),
-  });
-  writeSession(session);
+export async function login(input: { email: string; password?: string; code?: string }) {
+  const response = await neonLogin(null, { email: input.email, password: input.password });
+  const session = {
+    expiresAt: "2027-01-01T00:00:00Z",
+      user: {
+        role: "customer" as Role,
+        id: response?.user?.id as string,
+        email: response?.user?.email as string,
+        name: response?.user?.name as string
+      },
+  }
   return session;
 }
 

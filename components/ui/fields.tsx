@@ -55,7 +55,7 @@ export function PhoneInput({ id, country, number, onCountry, onNumber, invalid }
           <option key={item.code} value={item.code}>{item.dial} {item.label}</option>
         ))}
       </select>
-      <input id={id} inputMode="tel" autoComplete="tel" value={number} onChange={(event) => onNumber(event.target.value)} className="w-full px-3 py-2.5 outline-none" aria-invalid={invalid || undefined} />
+      <input id={id} inputMode="tel" name="phone" autoComplete="tel" value={number} onChange={(event) => onNumber(event.target.value)} className="w-full px-3 py-2.5 outline-none" aria-invalid={invalid || undefined} />
     </div>
   );
 }
