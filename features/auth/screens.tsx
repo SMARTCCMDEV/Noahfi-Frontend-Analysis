@@ -50,6 +50,7 @@ export function LoginScreen({ portal }: { portal: "customer" | "partner" | "inte
         router.push(portalFor(session.user.role));
         return;
       }
+      console.log("Login Portal =>", portalFor(session.user.role))
       router.push(portalFor(session.user.role));
     } catch (err) {
       setFields(errorsOf(err));

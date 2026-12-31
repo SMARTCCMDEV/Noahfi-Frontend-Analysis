@@ -15,12 +15,16 @@ export async function neonLogin(
     password: input.password as string,
   });
 
-  return data;
+  if (error) {
+    return { error: error.message };
+  }
 
-
-  // if (error) {
-  //   return { error: error.message };
-  // }
-
-  // redirect('/dashboard')
+  console.log("LOGIN ACTION DONE!")
+  return {
+    user: {
+      id: data?.user?.id as string,
+      email: data?.user?.email as string,
+      name: data?.user?.name as string
+    },
+  }
 }

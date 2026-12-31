@@ -64,6 +64,8 @@ export async function login(input: { email: string; password?: string; code?: st
         name: response?.user?.name as string
       },
   }
+
+  console.log("LOGIN SERVICE DONE!")
   return session;
 }
 
