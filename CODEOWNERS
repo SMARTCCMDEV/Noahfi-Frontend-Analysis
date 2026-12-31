@@ -1,0 +1,22 @@
+# CODEOWNERS
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+# Replace team handles with the real GitHub teams for this repository.
+
+/.github/workflows/         @SMARTCCMDEV/devops
+Dockerfile                  @SMARTCCMDEV/devops
+docker-compose.yml          @SMARTCCMDEV/devops
+.dockerignore               @SMARTCCMDEV/devops
+
+/prisma/migrations/         @SMARTCCMDEV/backend @SMARTCCMDEV/devops
+
+.github/SECURITY.md         @SMARTCCMDEV/devops
+.gitleaksignore             @SMARTCCMDEV/devops
+.env.example                @SMARTCCMDEV/devops
+
+# Keep the path that this repository uses. Delete the other.
+/src/                       @SMARTCCMDEV/backend
+/app/                       @SMARTCCMDEV/frontend
+/prisma/                    @SMARTCCMDEV/backend
+
+/docs/                      @SMARTCCMDEV/devops
+README.md                   @SMARTCCMDEV/devops

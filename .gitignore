@@ -1,11 +1,36 @@
-node_modules
-.next
-.env*
+# Environment & secrets
+.env
+.env.*
 !.env.example
+*.pem
+*.key
+secrets/
+
+# Node
+node_modules/
+dist/
+build/
+.next/
+out/
+coverage/
+coverage-e2e/
 *.tsbuildinfo
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl
+
+# OS / Editor
 .DS_Store
-next-env.d.ts
-.pnpm-store
-*.local
-NOAHFI_CURSOR_PROMPT.md
-DEMO_ACCOUNTS.txt
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Logs
+*.log
+logs/
