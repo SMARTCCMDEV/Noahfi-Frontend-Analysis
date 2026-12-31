@@ -79,4 +79,4 @@ Replace handler internals and `lib/demo-db`. Keep the service function names so 
 - Signup collects a password so the later login step works. The product prompt listed identity fields and not a password.
 - File bytes are not stored. The browser computes SHA-256 and the API records that fingerprint.
 - “Tamper a document” changes the stored fingerprint. The public `/verify` page still matches the original file, because the ledger keeps the upload hash.
-- Copy stays in English. The footer says more languages are coming.
+- Copy stays in English. The footer says more languages are coming
