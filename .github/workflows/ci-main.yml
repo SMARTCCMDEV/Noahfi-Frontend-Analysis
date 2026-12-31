@@ -1,0 +1,46 @@
+# Production gate and deploy. See ci-uat.yml for the repository variables.
+
+name: Production
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  guard:
+    name: Service kind
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require SERVICE_KIND
+        run: |
+          case "${{ vars.SERVICE_KIND }}" in
+            backend|frontend) echo "SERVICE_KIND=${{ vars.SERVICE_KIND }}" ;;
+            *)
+              echo "Set the repository variable SERVICE_KIND to backend or frontend."
+              exit 1
+              ;;
+          esac
+
+  backend:
+    name: Backend production
+    needs: guard
+    if: vars.SERVICE_KIND == 'backend'
+    uses: SMARTCCMDEV/SMARTCCM-Platform/.github/workflows/reusable-backend-main.yml@main
+    secrets: inherit
+    with:
+      run_prisma: true
+      public_url: ${{ vars.PRODUCTION_URL }}
+      uat_url: ${{ vars.UAT_URL }}
+
+  frontend:
+    name: Frontend production
+    needs: guard
+    if: vars.SERVICE_KIND == 'frontend'
+    uses: SMARTCCMDEV/SMARTCCM-Platform/.github/workflows/reusable-frontend-main.yml@main
+    secrets: inherit
+    with:
+      vercel_org_id: ${{ vars.VERCEL_ORG_ID }}
+      vercel_project_id: ${{ vars.VERCEL_PROJECT_ID }}
+      uat_url: ${{ vars.UAT_URL }}

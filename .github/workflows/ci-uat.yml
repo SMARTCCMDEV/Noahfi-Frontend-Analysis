@@ -1,0 +1,46 @@
+# Callers for SMARTCCM-Platform.
+# Set repository variable SERVICE_KIND to backend or frontend.
+# Set VERCEL_ORG_ID and VERCEL_PROJECT_ID on frontend repositories.
+# Set UAT_URL and PRODUCTION_URL when the hostnames exist.
+# Secret DOPPLER_TOKEN lives on GitHub Environments uat and production.
+
+name: UAT
+
+on:
+  push:
+    branches: [uat]
+
+jobs:
+  guard:
+    name: Service kind
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require SERVICE_KIND
+        run: |
+          case "${{ vars.SERVICE_KIND }}" in
+            backend|frontend) echo "SERVICE_KIND=${{ vars.SERVICE_KIND }}" ;;
+            *)
+              echo "Set the repository variable SERVICE_KIND to backend or frontend."
+              exit 1
+              ;;
+          esac
+
+  backend:
+    name: Backend UAT
+    needs: guard
+    if: vars.SERVICE_KIND == 'backend'
+    uses: SMARTCCMDEV/SMARTCCM-Platform/.github/workflows/reusable-backend-uat.yml@main
+    secrets: inherit
+    with:
+      run_prisma: true
+      public_url: ${{ vars.UAT_URL }}
+
+  frontend:
+    name: Frontend UAT
+    needs: guard
+    if: vars.SERVICE_KIND == 'frontend'
+    uses: SMARTCCMDEV/SMARTCCM-Platform/.github/workflows/reusable-frontend-uat.yml@main
+    secrets: inherit
+    with:
+      vercel_org_id: ${{ vars.VERCEL_ORG_ID }}
+      vercel_project_id: ${{ vars.VERCEL_PROJECT_ID }}

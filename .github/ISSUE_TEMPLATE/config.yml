@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a bug or ask for a change
+    url: https://smartccm.slack.com/channels/engineering
+    about: >
+      GitHub Issues are disabled. Use Slack #engineering.
+      Include the repository, the environment (local, UAT, or production),
+      and how to reproduce the problem.
+  - name: Report a security vulnerability
+    url: mailto:security@smartccm.com
+    about: >
+      Do not file a public report. Email security@smartccm.com.
+      Internal and urgent reports also go to Slack #security.
+      See .github/SECURITY.md.
